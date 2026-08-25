@@ -121,6 +121,9 @@ runs.
   and cannot be reached by a patch that throws during startup or never gets a
   surface. Two launches without a frame and the updater deletes the patch, rolls
   back to the last good snapshot, and remembers never to install it again.
+  Probation is only consumed by launches that attach to an Activity, so an app
+  woken headlessly — a broadcast, a background service — cannot burn attempts it
+  had no way to confirm.
 - **Auto-halt.** Devices report boot outcomes. Once a patch crosses the failure
   threshold (default: >20% of 25 boots), the server stops serving it fleet-wide
   without anyone being awake.

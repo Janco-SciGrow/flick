@@ -81,13 +81,40 @@ internal class FlickManager(
                 continue
             }
 
-            if (cur.trying) {
-                s.current = cur.copy(bootAttempts = cur.bootAttempts + 1)
-                s.save()
-            }
+            // Deliberately does NOT consume a probation attempt. The snapshot has
+            // to be chosen before anyone knows whether this process will show a
+            // UI, and a process woken headlessly (a broadcast, a background
+            // service, a content provider query) can never render a frame and so
+            // could never confirm. Counting those would roll back a healthy patch
+            // on an app that gets woken in the background twice. See [noteUiLaunch].
             bootedPatchNumber = cur.number
             return patchFile(cur.number).absolutePath
         }
+    }
+
+    /**
+     * Records that a launch which can actually render has begun.
+     *
+     * Called when the engine attaches to an Activity — before Dart starts, so the
+     * count is already durable if the patch crashes immediately. Writes
+     * synchronously for that reason: a background write could lose the race with
+     * the very crash it exists to detect.
+     */
+    @Synchronized
+    fun noteUiLaunch() {
+        val s = state()
+        val cur = s.current ?: return
+        if (cur.number != bootedPatchNumber) return
+        if (!cur.trying) return
+
+        val attempts = cur.bootAttempts + 1
+        s.current = cur.copy(bootAttempts = attempts)
+        s.save()
+        Log.i(
+            TAG,
+            "patch ${cur.number} on probation: UI launch $attempts of " +
+                "${config.maxBootAttempts}"
+        )
     }
 
     private fun rollback(s: FlickState, cur: InstalledPatch, reason: String) {

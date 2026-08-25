@@ -20,9 +20,14 @@ data class FlickConfig(
     val autoCheck: Boolean = true,
 
     /**
-     * How many times a freshly installed patch may be used before it is
-     * considered to be crashing the app and rolled back. 2 gives one retry for a
-     * launch interrupted by something unrelated (low memory, user backing out).
+     * How many launches that could render a frame a freshly installed patch may
+     * consume before it is considered to be crashing the app and rolled back. 2
+     * gives one retry for a launch interrupted by something unrelated (low
+     * memory, the user backing out).
+     *
+     * Launches that never attach to an Activity — a broadcast, a background
+     * service — do not count, because they can never render and so could never
+     * confirm.
      */
     val maxBootAttempts: Int = 2
 )
@@ -123,9 +128,11 @@ object FlickCodePush {
     /**
      * Marks the running patch as good.
      *
-     * Until this is called, the patch is on probation: two launches without it
-     * and the updater rolls back. Wire it to your first frame, not to `main()` —
-     * the point is to prove the app actually reached a usable state.
+     * Called automatically by [FlickJniFactory] when the engine reports its first
+     * rendered frame, so apps normally never invoke this. Exposed for apps whose
+     * definition of healthy is stricter than "it drew something" — confirming
+     * after sign-in, say, so a patch that renders but breaks networking still
+     * rolls back.
      */
     fun markBootSuccessful() {
         val m = manager ?: return
@@ -163,6 +170,26 @@ object FlickCodePush {
     fun currentPatchNumber(): Int = manager?.currentPatchNumber() ?: 0
 
     /**
+     * Consumes one probation attempt, once per process.
+     *
+     * Called from the plugin when the engine attaches to an Activity, which is
+     * the earliest reliable "this launch can render" signal — it precedes Dart
+     * execution, so the count survives a patch that crashes instantly.
+     *
+     * Runs synchronously rather than on the updater thread: the whole point is
+     * that the write lands before the crash it is meant to catch.
+     */
+    internal fun noteUiLaunch() {
+        val m = manager ?: return
+        if (!uiLaunchNoted.compareAndSet(false, true)) return
+        try {
+            m.noteUiLaunch()
+        } catch (e: Exception) {
+            Log.w(TAG, "could not record the UI launch", e)
+        }
+    }
+
+    /**
      * Runs one background update check per process, if enabled.
      *
      * Called when the plugin attaches to an engine, which is a better trigger
@@ -195,6 +222,8 @@ object FlickCodePush {
     private val autoCheckStarted = AtomicBoolean(false)
 
     private val bootResolved = AtomicBoolean(false)
+
+    private val uiLaunchNoted = AtomicBoolean(false)
 
     @Volatile
     private var resolvedBootPath: String? = null
