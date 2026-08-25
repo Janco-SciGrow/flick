@@ -243,47 +243,6 @@ class FlickProject {
     );
   }
 
-  /// Adds the import and the post-first-frame health call to `main()`.
-  SetupStep? ensureDartWiring() {
-    if (!mainDart.existsSync()) {
-      return const SetupStep(
-        'skipped lib/main.dart (not found)',
-        warning: 'call FlickCodePush.confirmAfterFirstFrame() after runApp yourself, '
-            'or every patch will be rolled back',
-      );
-    }
-    var text = mainDart.readAsStringSync();
-    if (text.contains('confirmAfterFirstFrame')) return null;
-
-    const import = "import 'package:flick_code_push/flick_code_push.dart';";
-    if (!text.contains(import)) {
-      final imports = RegExp(r"^import .*;$", multiLine: true).allMatches(text).toList();
-      if (imports.isEmpty) {
-        text = '$import\n$text';
-      } else {
-        final last = imports.last;
-        text = text.replaceRange(last.end, last.end, '\n$import');
-      }
-    }
-
-    final runApp = RegExp(r'runApp\s*\([^;]*\);').firstMatch(text);
-    if (runApp == null) {
-      mainDart.writeAsStringSync(text);
-      return const SetupStep(
-        'added the flick_code_push import to lib/main.dart',
-        warning: 'could not find a runApp(...) call — add '
-            'FlickCodePush.confirmAfterFirstFrame() after it yourself, or every '
-            'patch will be rolled back',
-      );
-    }
-    const call = '\n\n  // Confirms the running patch is healthy once a frame has '
-        'rendered.\n  // Without this, every patch is rolled back after two launches.\n'
-        '  FlickCodePush.confirmAfterFirstFrame();';
-    text = text.replaceRange(runApp.end, runApp.end, call);
-    mainDart.writeAsStringSync(text);
-    return const SetupStep('wired FlickCodePush.confirmAfterFirstFrame() into main()');
-  }
-
   Future<void> pubGet() async {
     final result = await Process.run(
       Platform.isWindows ? 'flutter.bat' : 'flutter',

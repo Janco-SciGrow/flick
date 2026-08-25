@@ -80,19 +80,26 @@ class FlickCodePush {
 
   /// Confirms that the running patch is healthy.
   ///
-  /// A newly installed patch is on probation: if the app is launched twice
-  /// without this call landing, the updater assumes the patch is what is
-  /// breaking startup and rolls back to the previous good snapshot. Call it once
-  /// the app has genuinely reached a usable state — see [confirmAfterFirstFrame]
-  /// for the easy version.
+  /// **You normally do not need this.** The plugin already confirms
+  /// automatically when the engine reports that Flutter has painted its first
+  /// frame, which needs no app code at all.
+  ///
+  /// Call it yourself only when reaching the first frame is too weak a signal
+  /// for your app — for example, confirm after a successful sign-in or after
+  /// your data layer has loaded, so a patch that renders fine but breaks
+  /// networking still gets rolled back. Doing so is additive: the automatic
+  /// first-frame confirmation still applies.
   static Future<void> markBootSuccessful() => _invoke<void>('markBootSuccessful');
 
   /// Reports a successful boot once the first frame has rendered.
   ///
-  /// Call right after `runApp`. Rendering a frame is a much better health signal
-  /// than reaching `main()`, because a patch that breaks widget build or a
-  /// startup service will still reach `main()` and would otherwise be marked
-  /// good just before it crashes.
+  /// **Redundant as of the automatic first-frame hook** — the plugin already
+  /// does this natively, from the engine's own render callback, which is a
+  /// stronger signal than a Dart post-frame callback because it fires only when
+  /// pixels actually reached the surface.
+  ///
+  /// Kept because it is harmless (confirmation is idempotent) and because apps
+  /// wired up before that hook existed still call it.
   static void confirmAfterFirstFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       markBootSuccessful();

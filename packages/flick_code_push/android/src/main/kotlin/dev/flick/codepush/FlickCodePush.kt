@@ -64,7 +64,10 @@ object FlickCodePush {
             // FlutterLoader(FlutterJNI) both call FlutterInjector.instance(),
             // which latches `accessed = true` and makes the setInstance below
             // throw. Only the two-argument form leaves the injector untouched.
-            val jniFactory = FlutterJNI.Factory()
+            // Not a plain FlutterJNI.Factory: this one attaches a first-frame
+            // listener to every engine, which is what confirms patch health
+            // without the app calling anything.
+            val jniFactory = FlickJniFactory()
             val executorService = Executors.newCachedThreadPool(FlutterWorkerFactory())
             FlutterInjector.setInstance(
                 FlutterInjector.Builder()

@@ -154,9 +154,6 @@ mixin _ProjectOptions on Command<int> {
     final manifest = project.ensureAndroidManifest(cfg, keys.publicKeySpkiBase64);
     if (manifest != null) steps.add(manifest);
 
-    final dart = project.ensureDartWiring();
-    if (dart != null) steps.add(dart);
-
     final ignore = project.ensureGitignore(cfg.keyFile);
     if (ignore != null) steps.add(ignore);
 

@@ -132,7 +132,6 @@ Setting up:
   · added flick_code_push to pubspec.yaml
   · added dev.flick meta-data to AndroidManifest.xml
     ! enabled usesCleartextTraffic for the plain-HTTP dev server — remove it before you ship
-  · wired FlickCodePush.confirmAfterFirstFrame() into main()
   · added flick-keys.json to .gitignore
   · ran flutter pub get
   · registered com.acme.easyapp with the server
@@ -171,19 +170,14 @@ channel: stable
 key_file: flick-keys.json
 ```
 
-`lib/main.dart`:
+`lib/main.dart` — **untouched**. Nothing is added to your Dart code.
 
-```dart
-import 'package:flick_code_push/flick_code_push.dart';
-
-void main() {
-  runApp(const MyApp());
-
-  // Confirms the running patch is healthy once a frame has rendered.
-  // Without this, every patch is rolled back after two launches.
-  FlickCodePush.confirmAfterFirstFrame();
-}
-```
+Patch health is confirmed natively: the plugin attaches a listener to the
+engine's own render callback, so when Flutter paints its first frame the running
+patch is marked good. That is a stronger signal than a Dart post-frame callback,
+because it only fires once pixels actually reached the surface — a patch that
+throws during startup, fails to build its widget tree, or never gets a surface
+never reaches it, and gets rolled back.
 
 `android/app/src/main/AndroidManifest.xml`:
 

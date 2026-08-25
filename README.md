@@ -116,10 +116,11 @@ runs.
 - **Baseline pinning.** A patch only installs if the device's bundled
   `libapp.so` is byte-identical to the one the patch was diffed against. That
   also guarantees the Dart VM loading it is the one it was compiled for.
-- **Crash rollback.** A new patch is on probation. If the app launches twice
-  without reporting a rendered frame, the updater assumes the patch is what is
-  breaking startup, deletes it, rolls back to the last good snapshot, and
-  remembers never to install it again.
+- **Crash rollback.** A new patch is on probation until Flutter paints a frame.
+  The plugin hooks the engine's own render callback, so this needs no app code
+  and cannot be reached by a patch that throws during startup or never gets a
+  surface. Two launches without a frame and the updater deletes the patch, rolls
+  back to the last good snapshot, and remembers never to install it again.
 - **Auto-halt.** Devices report boot outcomes. Once a patch crosses the failure
   threshold (default: >20% of 25 boots), the server stops serving it fleet-wide
   without anyone being awake.
@@ -167,8 +168,9 @@ flick patch            # builds, diffs, publishes -- live immediately
 
 `flick release` is idempotent and does the whole setup on first run: writes
 `flick.yaml`, generates the signing key, adds the plugin to `pubspec.yaml`, wires
-the Android manifest and `main.dart`, and registers the app with your server.
-After that `flick patch` needs no flags.
+the Android manifest, and registers the app with your server. Your Dart source is
+never modified — patch health is confirmed natively from the engine's first-frame
+callback. After that `flick patch` needs no flags.
 
 Patches go live by default. For a staged rollout use `flick patch --rollout 0`,
 then `flick promote --patch N --rollout 10`.
