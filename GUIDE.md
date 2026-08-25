@@ -24,6 +24,21 @@ extra. `patch` reads `flick.yaml`, so it needs no flags at all.
 
 ---
 
+## Shell syntax
+
+Commands below are written for bash. Only three of them differ on Windows
+PowerShell, and each has a PowerShell block beside it. The differences:
+
+| Task | bash (macOS / Linux / Git Bash) | PowerShell (Windows) |
+| --- | --- | --- |
+| Set a variable | `export FOO=bar` | `$env:FOO = 'bar'` |
+| Set one for a single command | `FOO=bar mycmd` | no equivalent — set it on its own line first |
+| Chain two commands | `a && b` | `a; b` — `&&` is a parse error in Windows PowerShell 5.1 |
+| Run an exe whose path has spaces | `"/c/Program Files/x.exe"` | `& "C:\Program Files\x.exe"` |
+
+`$env:` variables live only in the window that set them, so a second terminal
+needs its own copy.
+
 ## 1. Start the server
 
 The server needs one secret: an admin token.
@@ -32,12 +47,25 @@ The server needs one secret: an admin token.
 cd flick/packages/flick_cli && dart run bin/flick.dart token
 ```
 
+```powershell
+cd flick\packages\flick_cli
+dart run bin/flick.dart token
+```
+
 ```
 7Xn2QpL9vK4mR8tB1yC6hF3dG0sZaEeV5uT2iO4pJ8w   # example only — yours will differ
 ```
 
 ```bash
 cd flick/packages/flick_server && FLICK_ADMIN_TOKENS=7Xn2QpL9vK4mR8tB1yC6hF3dG0sZaEeV5uT2iO4pJ8w FLICK_DATA_DIR=../../example/server-data FLICK_PUBLIC_BASE_URL=http://10.0.2.2:8080 dart run bin/flick_server.dart
+```
+
+```powershell
+cd flick\packages\flick_server
+$env:FLICK_ADMIN_TOKENS = '7Xn2QpL9vK4mR8tB1yC6hF3dG0sZaEeV5uT2iO4pJ8w'
+$env:FLICK_DATA_DIR = '../../example/server-data'
+$env:FLICK_PUBLIC_BASE_URL = 'http://10.0.2.2:8080'
+dart run bin/flick_server.dart
 ```
 
 ```
@@ -57,7 +85,7 @@ Leave it running.
 ## 2. Install the CLI once
 
 ```bash
-dart pub global activate --source path C:/Users/Dell/source/claudearea/flick/packages/flick_cli
+dart pub global activate --source path flick/packages/flick_cli
 ```
 
 ```
@@ -73,6 +101,11 @@ examples below use the short form.
 ```bash
 export FLICK_SERVER_URL=http://localhost:8080
 export FLICK_ADMIN_TOKEN=7Xn2QpL9vK4mR8tB1yC6hF3dG0sZaEeV5uT2iO4pJ8w
+```
+
+```powershell
+$env:FLICK_SERVER_URL = 'http://localhost:8080'
+$env:FLICK_ADMIN_TOKEN = '7Xn2QpL9vK4mR8tB1yC6hF3dG0sZaEeV5uT2iO4pJ8w'
 ```
 
 Only needed the first time; after that `flick.yaml` remembers the URL. The token
@@ -297,6 +330,8 @@ it too, and auto-halts fleet-wide once failures cross the threshold:
 **"No new patch" forever.** The device's release must match one on the server.
 Bumping `version:` in pubspec creates a *new* release with no patches. Check with
 `flick status`.
+
+**"no admin token" from the CLI, or the server refusing to start.** The two names differ by one letter: the server reads `FLICK_ADMIN_TOKENS` (plural — it accepts a comma-separated list), the CLI reads `FLICK_ADMIN_TOKEN` (singular).
 
 **Nothing changes after restarting.** You hot-restarted. Force-stop the app.
 
