@@ -1,0 +1,39 @@
+group 'dev.flick.codepush'
+version '0.1.0'
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// No `apply plugin: 'kotlin-android'` and no KGP on the buildscript classpath:
+// Flutter 3.44+ supplies Kotlin itself ("Built-in Kotlin"). A plugin that brings
+// its own copy triggers a warning today and will fail the build in a future
+// Flutter release.
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'dev.flick.codepush'
+    compileSdk 34
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    sourceSets {
+        main.kotlin.srcDirs += 'src/main/kotlin'
+    }
+    defaultConfig {
+        // The updater itself needs nothing newer; ECDSA P-256 verification via
+        // the platform JCA has been available since well before this.
+        minSdk 21
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
+    }
+}

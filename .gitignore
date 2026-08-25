@@ -1,0 +1,15 @@
+# Signing key: whoever holds this can push code to your users.
+flick-keys.json
+*-keys.json
+
+# Server state: baselines, patches, metadata. Back it up, don't commit it.
+example/server-data/
+example/.admin-token
+
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml

@@ -1,0 +1,15 @@
+name: flick_protocol
+description: Shared wire format, delta codec and signing primitives for the Flick self-hosted Flutter code-push system.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  crypto: ^3.0.3
+  pointycastle: ^3.9.1
+
+dev_dependencies:
+  test: ^1.25.0
+  lints: ^4.0.0

@@ -1,0 +1,19 @@
+name: flick_server
+description: Self-hosted patch server for the Flick Flutter code-push system.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  crypto: ^3.0.3
+  flick_protocol:
+    path: ../flick_protocol
+  shelf: ^1.4.1
+  shelf_router: ^1.1.4
+
+dev_dependencies:
+  http: ^1.2.0
+  lints: ^4.0.0
+  test: ^1.25.0

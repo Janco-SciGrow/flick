@@ -1,0 +1,30 @@
+# /etc/systemd/system/flick-server.service
+# For running the compiled binary directly on a VPS behind nginx or Caddy.
+[Unit]
+Description=Flick code push server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=flick
+Group=flick
+ExecStart=/usr/local/bin/flick-server
+Restart=on-failure
+RestartSec=5
+
+Environment=FLICK_DATA_DIR=/var/lib/flick
+Environment=FLICK_PORT=8080
+Environment=FLICK_HOST=127.0.0.1
+# Keep secrets out of the unit file; this file should be chmod 600.
+EnvironmentFile=/etc/flick/flick.env
+
+# The server only ever needs its own data directory.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/flick
+
+[Install]
+WantedBy=multi-user.target

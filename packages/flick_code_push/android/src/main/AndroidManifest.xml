@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <!--
+          Runs before Application.onCreate, which is early enough to choose the
+          snapshot before the Flutter engine initialises. The authority is
+          namespaced per app so two apps on one device never collide.
+        -->
+        <provider
+            android:name="dev.flick.codepush.FlickInitProvider"
+            android:authorities="${applicationId}.flickinit"
+            android:exported="false"
+            android:initOrder="1000" />
+    </application>
+</manifest>

@@ -1,0 +1,25 @@
+name: flick_code_push
+description: Self-hosted Flutter code push for Android. Verifies, stages and rolls back Dart AOT snapshot patches.
+version: 0.1.0
+publish_to: none
+
+environment:
+  # Built-in Kotlin (no bundled Kotlin Gradle Plugin) requires Flutter 3.44+.
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.flick.codepush
+        pluginClass: FlickCodePushPlugin
